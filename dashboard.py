@@ -26,8 +26,8 @@ AUTO_WELCOME_MSG = (
     "• **Automated Rate Update Engine** — PDF/Excel master price sync & audit logs"
 )
 
-if "mis_chat_history_predictable" not in st.session_state:
-    st.session_state.mis_chat_history_predictable = [
+if "mis_chat_history_predictable_v2" not in st.session_state:
+    st.session_state.mis_chat_history_predictable_v2 = [
         {"role": "assistant", "content": AUTO_WELCOME_MSG}
     ]
 
@@ -44,6 +44,23 @@ def generate_bot_reply(user_query: str) -> str:
         return (
             "Please enter a question about **Requirement Sheet Engine**, **Window Details**, "
             "**Glass & PI Verification**, **OC Preparation**, or **Automated Rate Update Engine**."
+        )
+
+    is_greeting = _has_any(
+        q,
+        [
+            r"^(hi|hello|hey|hii|hiii|namaskar|gm|good morning|good afternoon|good evening)$",
+        ],
+    )
+    if is_greeting:
+        return (
+            "Hello! 👋 How can I help you today?\n\n"
+            "You can ask about:\n"
+            "• **OC Preparation** (how it works, splitting `A..Z` / `AA..AZ`, drawing alignment)\n"
+            "• **Requirement Sheet Engine** (BOQ merge, frosted glass filter, SQFT)\n"
+            "• **Window Details** (specs, thickness, special glass SQFT)\n"
+            "• **Glass & PI Verification** (invoice cross-checks)\n"
+            "• **Automated Rate Update Engine** (PDF/Excel rate sync & multipliers)"
         )
 
     asks_how_it_works = _has_any(
@@ -64,7 +81,15 @@ def generate_bot_reply(user_query: str) -> str:
         q, [r"\boc\b", r"\bprepar\w*\b", r"\bquot\w*\b", r"\bmeasur\w*\b"]
     )
     is_split = _has_any(
-        q, [r"\bsplit\w*\b", r"\bsuffix\w*\b", r"\baa\b", r"\bab\b", r"\ba z\b", r"\bquantit\w*\b"]
+        q,
+        [
+            r"\bsplit\w*\b",
+            r"\bsuffix\w*\b",
+            r"\baa\b",
+            r"\bab\b",
+            r"\ba z\b",
+            r"\bquantit\w*\b",
+        ],
     )
     is_drawing = _has_any(q, [r"\bdraw\w*\b", r"\bimag\w*\b", r"\balign\w*\b"])
 
@@ -118,7 +143,9 @@ def generate_bot_reply(user_query: str) -> str:
         )
 
     # 3. Window Details
-    is_win = _has_any(q, [r"\bwind\w*\b", r"\bdetail\w*\b", r"\bspec\w*\b", r"\bthick\w*\b"])
+    is_win = _has_any(
+        q, [r"\bwind\w*\b", r"\bdetail\w*\b", r"\bspec\w*\b", r"\bthick\w*\b"]
+    )
     if is_win:
         if asks_how_it_works:
             return (
@@ -134,7 +161,8 @@ def generate_bot_reply(user_query: str) -> str:
 
     # 4. Glass & PI Verification
     is_pi = _has_any(
-        q, [r"\bpi\b", r"\bverif\w*\b", r"\binvoic\w*\b", r"\bmismatch\w*\b", r"\bcross\b"]
+        q,
+        [r"\bpi\b", r"\bverif\w*\b", r"\binvoic\w*\b", r"\bmismatch\w*\b", r"\bcross\b"],
     )
     if is_pi:
         if asks_how_it_works:
@@ -534,7 +562,7 @@ with st.popover("🤖 AI Help"):
     st.markdown("### Winsquare AI Assistant")
     st.caption("Predictable module guidance & workflow help")
 
-    for msg in st.session_state.mis_chat_history_predictable:
+    for msg in st.session_state.mis_chat_history_predictable_v2:
         with st.chat_message(msg["role"]):
             st.markdown(msg["content"])
 
@@ -542,30 +570,30 @@ with st.popover("🤖 AI Help"):
     with q_col1:
         if st.button("OC Split Help", use_container_width=True):
             prompt_txt = "How does OC quantity splitting work?"
-            st.session_state.mis_chat_history_predictable.append(
+            st.session_state.mis_chat_history_predictable_v2.append(
                 {"role": "user", "content": prompt_txt}
             )
-            st.session_state.mis_chat_history_predictable.append(
+            st.session_state.mis_chat_history_predictable_v2.append(
                 {"role": "assistant", "content": generate_bot_reply(prompt_txt)}
             )
             st.rerun()
     with q_col2:
         if st.button("Rate Update Help", use_container_width=True):
             prompt_txt = "How does Automated Rate Update Engine work?"
-            st.session_state.mis_chat_history_predictable.append(
+            st.session_state.mis_chat_history_predictable_v2.append(
                 {"role": "user", "content": prompt_txt}
             )
-            st.session_state.mis_chat_history_predictable.append(
+            st.session_state.mis_chat_history_predictable_v2.append(
                 {"role": "assistant", "content": generate_bot_reply(prompt_txt)}
             )
             st.rerun()
 
     user_prompt = st.chat_input("Ask help about any module...")
     if user_prompt:
-        st.session_state.mis_chat_history_predictable.append(
+        st.session_state.mis_chat_history_predictable_v2.append(
             {"role": "user", "content": user_prompt}
         )
-        st.session_state.mis_chat_history_predictable.append(
+        st.session_state.mis_chat_history_predictable_v2.append(
             {"role": "assistant", "content": generate_bot_reply(user_prompt)}
         )
         st.rerun()
