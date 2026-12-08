@@ -139,10 +139,14 @@ st.markdown(
         color: #9333ea;
     }
 
-    /* OC Preparation sathi naveen styling */
     .icon-oc {
         background-color: #fff7ed;
         color: #ea580c;
+    }
+
+    .icon-rate {
+        background-color: #ecfdf5;
+        color: #0d9488;
     }
 
     .module-title {
@@ -187,6 +191,7 @@ REQUIREMENT_ENGINE_URL = "https://requirement-sheet-engine.streamlit.app/"
 WINDOW_DETAILS_URL = "https://window-details.streamlit.app/"
 GLASS_PI_VERIFICATION_URL = "https://glass-pi-verification.streamlit.app/"
 OC_PREPARATION_URL = "https://oc-preparation.streamlit.app/"
+RATE_UPDATE_ENGINE_URL = "https://automated-rate-update-engine.streamlit.app/"
 
 # ============================================================
 # HEADER WITH INTEGRATED LOGO
@@ -207,11 +212,11 @@ st.markdown(
 )
 
 # ============================================================
-# 4-COLUMN LAYOUT WITH VECTOR ICONS & LINKS
+# ROW 1: 3-COLUMN LAYOUT
 # ============================================================
-col1, col2, col3, col4 = st.columns(4, gap="medium")
+row1_col1, row1_col2, row1_col3 = st.columns(3, gap="medium")
 
-with col1:
+with row1_col1:
     st.markdown(
         f"""
         <div class="module-card">
@@ -235,7 +240,7 @@ with col1:
         unsafe_allow_html=True,
     )
 
-with col2:
+with row1_col2:
     st.markdown(
         f"""
         <div class="module-card">
@@ -259,7 +264,7 @@ with col2:
         unsafe_allow_html=True,
     )
 
-with col3:
+with row1_col3:
     st.markdown(
         f"""
         <div class="module-card">
@@ -283,13 +288,19 @@ with col3:
         unsafe_allow_html=True,
     )
 
-with col4:
+st.markdown("<br>", unsafe_allow_html=True)
+
+# ============================================================
+# ROW 2: OC PREPARATION & AUTOMATED RATE UPDATE ENGINE
+# ============================================================
+row2_col1, row2_col2, row2_col3 = st.columns(3, gap="medium")
+
+with row2_col1:
     st.markdown(
         f"""
         <div class="module-card">
             <div>
                 <div class="icon-box icon-oc">
-                    <!-- Navin Icon (Document Signature/Automation Sathi) -->
                     <i class="fa-solid fa-file-signature"></i>
                 </div>
                 <div class="module-title">OC Preparation</div>
@@ -300,6 +311,30 @@ with col4:
             <div>
                 <hr style="border: 0; border-top: 1px solid #f1f5f9; margin-bottom: 16px;">
                 <a href="{OC_PREPARATION_URL}" target="_blank" class="web-link">
+                    Launch Module <i class="fa-solid fa-arrow-right-long"></i>
+                </a>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+with row2_col2:
+    st.markdown(
+        f"""
+        <div class="module-card">
+            <div>
+                <div class="icon-box icon-rate">
+                    <i class="fa-solid fa-tags"></i>
+                </div>
+                <div class="module-title">Automated Rate Update Engine</div>
+                <div class="module-desc">
+                    Synchronize Profile, Reinforcement & Hardware rates from PDF/Excel price lists with audit logs and sheet preservation.
+                </div>
+            </div>
+            <div>
+                <hr style="border: 0; border-top: 1px solid #f1f5f9; margin-bottom: 16px;">
+                <a href="{RATE_UPDATE_ENGINE_URL}" target="_blank" class="web-link">
                     Launch Module <i class="fa-solid fa-arrow-right-long"></i>
                 </a>
             </div>
