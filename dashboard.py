@@ -13,7 +13,7 @@ st.set_page_config(
 )
 
 # ============================================================
-# AUTO-GENERATED BOT MESSAGE & SMART HELP LOGIC (ENGLISH)
+# AUTO-GENERATED BOT MESSAGE & SMART HELP LOGIC (100% ENGLISH)
 # ============================================================
 AUTO_WELCOME_MSG = (
     "👋 **Welcome to Winsquare MIS Dashboard!**\n\n"
@@ -25,8 +25,8 @@ AUTO_WELCOME_MSG = (
     "• **Automated Rate Update Engine** — PDF/Excel master price sync & audit logs"
 )
 
-if "mis_chat_history" not in st.session_state:
-    st.session_state.mis_chat_history = [
+if "mis_chat_history_en" not in st.session_state:
+    st.session_state.mis_chat_history_en = [
         {"role": "assistant", "content": AUTO_WELCOME_MSG}
     ]
 
@@ -36,7 +36,7 @@ def generate_bot_reply(user_query: str) -> str:
     if any(k in q for k in ["requirement", "frosted", "sqft", "merge", "boq"]):
         return (
             "**Requirement Sheet Engine:** Upload multi-sheet BOQ Excel files to merge records, "
-            "automatically exclude non-toughened frosted glass, calculate SQFT, and export the "
+            "automatically exclude non-toughened frosted glass, calculate SQFT, and generate the "
             "official requirement sheet."
         )
     if any(k in q for k in ["window", "detail", "glass spec", "special"]):
@@ -52,7 +52,7 @@ def generate_bot_reply(user_query: str) -> str:
     if any(k in q for k in ["oc", "quotation", "split", "drawing", "aa", "ab", "pdf"]):
         return (
             "**OC Preparation Engine:** Extracts quotation data from Excel or PDF, dynamically splits "
-            "quantities (A..Z, 27+ -> AA, AB...), aligns group drawings, and builds the MEASUREMENT sheet."
+            "quantities (A..Z, 27+ -> AA, AB...), aligns group drawings, and generates the MEASUREMENT sheet."
         )
     if any(k in q for k in ["rate", "price", "laminated", "multiplier", "audit"]):
         return (
@@ -407,7 +407,7 @@ with st.popover("🤖 AI Help"):
     st.markdown("### Winsquare AI Assistant")
     st.caption("Auto-generated guidance & quick module help")
 
-    for msg in st.session_state.mis_chat_history:
+    for msg in st.session_state.mis_chat_history_en:
         with st.chat_message(msg["role"]):
             st.markdown(msg["content"])
 
@@ -415,24 +415,24 @@ with st.popover("🤖 AI Help"):
     with q_col1:
         if st.button("OC Split Help", use_container_width=True):
             prompt_txt = "How does OC quantity splitting work?"
-            st.session_state.mis_chat_history.append({"role": "user", "content": prompt_txt})
-            st.session_state.mis_chat_history.append(
+            st.session_state.mis_chat_history_en.append({"role": "user", "content": prompt_txt})
+            st.session_state.mis_chat_history_en.append(
                 {"role": "assistant", "content": generate_bot_reply(prompt_txt)}
             )
             st.rerun()
     with q_col2:
         if st.button("Rate Update Help", use_container_width=True):
             prompt_txt = "How does Automated Rate Update Engine work?"
-            st.session_state.mis_chat_history.append({"role": "user", "content": prompt_txt})
-            st.session_state.mis_chat_history.append(
+            st.session_state.mis_chat_history_en.append({"role": "user", "content": prompt_txt})
+            st.session_state.mis_chat_history_en.append(
                 {"role": "assistant", "content": generate_bot_reply(prompt_txt)}
             )
             st.rerun()
 
     user_prompt = st.chat_input("Ask help about any module...")
     if user_prompt:
-        st.session_state.mis_chat_history.append({"role": "user", "content": user_prompt})
-        st.session_state.mis_chat_history.append(
+        st.session_state.mis_chat_history_en.append({"role": "user", "content": user_prompt})
+        st.session_state.mis_chat_history_en.append(
             {"role": "assistant", "content": generate_bot_reply(user_prompt)}
         )
         st.rerun()
