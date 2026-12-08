@@ -26,8 +26,8 @@ AUTO_WELCOME_MSG = (
     "• **Automated Rate Update Engine** — PDF/Excel master price sync & audit logs"
 )
 
-if "mis_chat_history_predictable_v3" not in st.session_state:
-    st.session_state.mis_chat_history_predictable_v3 = [
+if "mis_chat_history_predictable_v4" not in st.session_state:
+    st.session_state.mis_chat_history_predictable_v4 = [
         {"role": "assistant", "content": AUTO_WELCOME_MSG}
     ]
 
@@ -48,11 +48,32 @@ def _match_score(q: str, patterns: list[tuple[str, int]]) -> int:
 
 def _get_last_module_context(history: list[dict[str, str]]) -> str | None:
     module_patterns = {
-        "oc": [(r"\boc\b", 3), (r"\bprepar\w*\b", 3), (r"\bquot\w*\b", 2), (r"\bsplit\w*\b", 2), (r"\bdraw\w*\b", 2)],
-        "requirement": [(r"\brequir\w*\b", 3), (r"\bboq\b", 2), (r"\bfrost\w*\b", 2), (r"\bsqft\b", 2)],
+        "oc": [
+            (r"\boc\b", 3),
+            (r"\bprepar\w*\b", 3),
+            (r"\bquot\w*\b", 2),
+            (r"\bsplit\w*\b", 2),
+            (r"\bdraw\w*\b", 2),
+        ],
+        "requirement": [
+            (r"\brequir\w*\b", 3),
+            (r"\bboq\b", 2),
+            (r"\bfrost\w*\b", 2),
+            (r"\bsqft\b", 2),
+        ],
         "window": [(r"\bwind\w*\b", 3), (r"\bdetail\w*\b", 2), (r"\bspec\w*\b", 2)],
-        "pi": [(r"\bpi\b", 3), (r"\bverif\w*\b", 3), (r"\binvoic\w*\b", 2), (r"\bmismatch\w*\b", 2)],
-        "rate": [(r"\brate\w*\b", 3), (r"\bpric\w*\b", 2), (r"\bmultipl\w*\b", 2), (r"\baudit\b", 2)],
+        "pi": [
+            (r"\bpi\b", 3),
+            (r"\bverif\w*\b", 3),
+            (r"\binvoic\w*\b", 2),
+            (r"\bmismatch\w*\b", 2),
+        ],
+        "rate": [
+            (r"\brate\w*\b", 3),
+            (r"\bpric\w*\b", 2),
+            (r"\bmultipl\w*\b", 2),
+            (r"\baudit\b", 2),
+        ],
     }
     for msg in reversed(history):
         if msg.get("role") == "user":
@@ -80,13 +101,20 @@ def generate_bot_reply(user_query: str) -> str:
         )
 
     # Greeting intent
-    if _match_score(
-        q,
-        [
-            (r"^(hi|hello|hey|hii|hiii|namaskar|gm|good morning|good afternoon|good evening)$", 10),
-            (r"^(hi|hello|hey)\b", 6),
-        ],
-    ) >= 6 and len(q.split()) <= 3:
+    if (
+        _match_score(
+            q,
+            [
+                (
+                    r"^(hi|hello|hey|hii|hiii|namaskar|gm|good morning|good afternoon|good evening)$",
+                    10,
+                ),
+                (r"^(hi|hello|hey)\b", 6),
+            ],
+        )
+        >= 6
+        and len(q.split()) <= 3
+    ):
         return (
             "Hello! 👋 How can I help you today?\n\n"
             "Choose a topic or ask a specific question:\n"
@@ -141,6 +169,17 @@ def generate_bot_reply(user_query: str) -> str:
             (r"\bexport\w*\b", 3),
             (r"\breset\w*\b", 3),
             (r"\bclear\w*\b", 2),
+        ],
+    )
+    dashboard_meta_score = _match_score(
+        q,
+        [
+            (r"\bautomat\w*\b", 4),
+            (r"\bdashboard\b", 4),
+            (r"\bmis\b", 4),
+            (r"\bai\b", 3),
+            (r"\bbot\b", 3),
+            (r"\bassist\w*\b", 2),
         ],
     )
 
@@ -308,10 +347,17 @@ def generate_bot_reply(user_query: str) -> str:
                 "• **Features:** Optional multiplier, change highlights, unmatched code check, and sheet preservation."
             )
 
-    # 3. Cross-Cutting General Intents (Accuracy / File Formats / Export & Reset / How It Works)
+    # 3. Cross-Cutting General Intents
+    if dashboard_meta_score >= 4:
+        return (
+            "**Winsquare MIS Dashboard — Overview:**\n"
+            "• It is a centralized **MIS & Workflow Automation Gateway** for Winsquare modules: **Requirement Sheet Engine**, **Window Details**, **Glass & PI Verification**, **OC Preparation**, and **Automated Rate Update Engine**.\n"
+            "• The processing engines use deterministic rule-based parsing/automation for Excel, BOQ, quotation, and rate files, while this assistant provides predictable, rule-based help on each module."
+        )
+
     if accuracy_score >= 3:
         last_mod = _get_last_module_context(
-            st.session_state.get("mis_chat_history_predictable_v3", [])
+            st.session_state.get("mis_chat_history_predictable_v4", [])
         )
         if last_mod == "oc":
             return (
@@ -561,7 +607,7 @@ st.markdown(
     <div class="hero-banner">
         <div>
             <div class="hero-title">
-                <i class="fa-solid fa-chart-line"></i> Winsquare MIS DASHBOARD
+                <i class="fa-solid fa-chart-line"></i> Winsquare MIS Dashboard
             </div>
             <div class="hero-subtitle">Central Gateway for Processing, BOQ Extraction & Project Management Modules</div>
         </div>
@@ -700,7 +746,7 @@ with st.popover("🤖 AI Help"):
     st.markdown("### Winsquare AI Assistant")
     st.caption("Predictable module guidance & workflow help")
 
-    for msg in st.session_state.mis_chat_history_predictable_v3:
+    for msg in st.session_state.mis_chat_history_predictable_v4:
         with st.chat_message(msg["role"]):
             st.markdown(msg["content"])
 
@@ -708,30 +754,30 @@ with st.popover("🤖 AI Help"):
     with q_col1:
         if st.button("OC Split Help", use_container_width=True):
             prompt_txt = "How does OC quantity splitting work?"
-            st.session_state.mis_chat_history_predictable_v3.append(
+            st.session_state.mis_chat_history_predictable_v4.append(
                 {"role": "user", "content": prompt_txt}
             )
-            st.session_state.mis_chat_history_predictable_v3.append(
+            st.session_state.mis_chat_history_predictable_v4.append(
                 {"role": "assistant", "content": generate_bot_reply(prompt_txt)}
             )
             st.rerun()
     with q_col2:
         if st.button("Rate Update Help", use_container_width=True):
             prompt_txt = "How does Automated Rate Update Engine work?"
-            st.session_state.mis_chat_history_predictable_v3.append(
+            st.session_state.mis_chat_history_predictable_v4.append(
                 {"role": "user", "content": prompt_txt}
             )
-            st.session_state.mis_chat_history_predictable_v3.append(
+            st.session_state.mis_chat_history_predictable_v4.append(
                 {"role": "assistant", "content": generate_bot_reply(prompt_txt)}
             )
             st.rerun()
 
     user_prompt = st.chat_input("Ask help about any module...")
     if user_prompt:
-        st.session_state.mis_chat_history_predictable_v3.append(
+        st.session_state.mis_chat_history_predictable_v4.append(
             {"role": "user", "content": user_prompt}
         )
-        st.session_state.mis_chat_history_predictable_v3.append(
+        st.session_state.mis_chat_history_predictable_v4.append(
             {"role": "assistant", "content": generate_bot_reply(user_prompt)}
         )
         st.rerun()
