@@ -13,16 +13,16 @@ st.set_page_config(
 )
 
 # ============================================================
-# AUTO-GENERATED BOT MESSAGE & SMART HELP LOGIC
+# AUTO-GENERATED BOT MESSAGE & SMART HELP LOGIC (ENGLISH)
 # ============================================================
 AUTO_WELCOME_MSG = (
-    "👋 **Namaskar! Welcome to Winsquare MIS Dashboard.**\n\n"
-    "Kontya module madhe help pahije te sanga:\n"
-    "• **Requirement Sheet** — BOQ merge & non-frosted glass SQFT sheet\n"
-    "• **Window Details** — Window codes, specs & glass breakdown\n"
-    "• **Glass & PI Verification** — Glass PI qty/rate cross-check\n"
-    "• **OC Preparation** — Quotation split (`A..Z`, `AA..AZ`) & drawing alignment\n"
-    "• **Rate Update Engine** — PDF/Excel master rate sync & audit log"
+    "👋 **Welcome to Winsquare MIS Dashboard!**\n\n"
+    "Ask me anything about our modules:\n"
+    "• **Requirement Sheet Engine** — Multi-sheet BOQ merge & non-frosted glass SQFT sheet\n"
+    "• **Window Details** — Window codes, dimensions & special glass breakdown\n"
+    "• **Glass & PI Verification** — Proforma Invoice qty/rate cross-checks\n"
+    "• **OC Preparation** — Quotation parsing & dynamic code splitting (A..Z, AA..AZ)\n"
+    "• **Automated Rate Update Engine** — PDF/Excel master price sync & audit logs"
 )
 
 if "mis_chat_history" not in st.session_state:
@@ -33,38 +33,36 @@ if "mis_chat_history" not in st.session_state:
 
 def generate_bot_reply(user_query: str) -> str:
     q = user_query.lower().strip()
-    if any(k in q for k in ["requirement", "frosted", "sqft", "merge"]):
+    if any(k in q for k in ["requirement", "frosted", "sqft", "merge", "boq"]):
         return (
-            "**Requirement Sheet Engine:** Multi-sheet BOQ Excel files upload kara, "
-            "frosted glass automatically exclude houn non-frosted glass chi SQFT "
-            "measurement sheet tayar hote."
+            "**Requirement Sheet Engine:** Upload multi-sheet BOQ Excel files to merge records, "
+            "automatically exclude non-toughened frosted glass, calculate SQFT, and export the "
+            "official requirement sheet."
         )
     if any(k in q for k in ["window", "detail", "glass spec", "special"]):
         return (
-            "**Window Details:** Measurement table kinva quotation block format madhun "
-            "window specs, thickness, quantity aani special glass SQFT summary milte."
+            "**Window Details:** Parses measurement tables and quotation block layouts to summarize "
+            "window codes, dimensions, thickness, quantities, and special glass SQFT."
         )
     if any(k in q for k in ["pi", "verification", "invoice", "mismatch"]):
         return (
-            "**Glass & PI Verification:** Glass Proforma Invoice sobat quantities "
-            "aani rates validate karun mismatches highlight kele jatat."
+            "**Glass & PI Verification:** Cross-checks Glass Proforma Invoices against quantities "
+            "and rates to validate pricing and detect mismatches automatically."
         )
-    if any(k in q for k in ["oc", "quotation", "split", "drawing", "aa", "ab"]):
+    if any(k in q for k in ["oc", "quotation", "split", "drawing", "aa", "ab", "pdf"]):
         return (
-            "**OC Preparation:** Quotation (.xlsx/.pdf) madhun quantity pramane dynamic "
-            "code splitting (`A..Z`, `27+ -> AA, AB...`) houn drawing alignment sobat "
-            "`MEASUREMENT` sheet banavli jate."
+            "**OC Preparation Engine:** Extracts quotation data from Excel or PDF, dynamically splits "
+            "quantities (A..Z, 27+ -> AA, AB...), aligns group drawings, and builds the MEASUREMENT sheet."
         )
-    if any(k in q for k in ["rate", "price", "laminated", "pdf", "multiplier"]):
+    if any(k in q for k in ["rate", "price", "laminated", "multiplier", "audit"]):
         return (
-            "**Automated Rate Update Engine:** Target price template (.xlsx) aani "
-            "master price list (.pdf/.xlsx) sync karte. Multiplier apply karun changed "
-            "cells highlight aani audit log generate karte."
+            "**Automated Rate Update Engine:** Syncs Profile, Reinforcement, and Hardware rates from "
+            "PDF/Excel price lists into target templates with multiplier support, highlights, and audit logs."
         )
     return (
-        "Mi ya modules badal madat karu shakto: **Requirement Sheet**, **Window Details**, "
-        "**Glass & PI Verification**, **OC Preparation**, kiwa **Rate Update Engine**. "
-        "Tumcha exact prashna type kara!"
+        "I can help you with **Requirement Sheet Engine**, **Window Details**, "
+        "**Glass & PI Verification**, **OC Preparation**, and **Automated Rate Update Engine**. "
+        "Please type your question!"
     )
 
 
@@ -81,7 +79,7 @@ if os.path.exists(logo_path):
 
 
 # ============================================================
-# ENTERPRISE UI STYLING & FLOATING BOT POSITIONING
+# ENTERPRISE UI STYLING & BOTTOM-RIGHT FLOATING BOT
 # ============================================================
 st.markdown(
     """
@@ -103,7 +101,7 @@ st.markdown(
 
     .main .block-container {
         padding-top: 3rem !important;
-        padding-bottom: 5rem !important;
+        padding-bottom: 5.5rem !important;
         max-width: 1280px !important;
     }
 
@@ -216,15 +214,24 @@ st.markdown(
         gap: 12px;
     }
 
-    /* Floating Bottom-Right AI Help Popover */
+    /* Bottom-Right Corner Floating AI Help Popover */
     div[data-testid="stPopover"] {
         position: fixed !important;
-        bottom: 22px !important;
+        bottom: 58px !important;
         right: 24px !important;
+        left: auto !important;
+        top: auto !important;
+        width: auto !important;
         z-index: 999999 !important;
     }
 
-    div[data-testid="stPopover"] > button {
+    div[data-testid="stPopover"] > div,
+    div[data-testid="stPopover"] > div > button {
+        width: auto !important;
+        min-width: 120px !important;
+    }
+
+    div[data-testid="stPopover"] > div > button {
         background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
         color: #ffffff !important;
         border: none !important;
@@ -234,8 +241,8 @@ st.markdown(
         box-shadow: 0 10px 25px rgba(37, 99, 235, 0.35) !important;
     }
 
-    div[data-testid="stPopover"] > button p,
-    div[data-testid="stPopover"] > button span {
+    div[data-testid="stPopover"] > div > button p,
+    div[data-testid="stPopover"] > div > button span {
         color: #ffffff !important;
         font-size: 13.5px !important;
     }
@@ -407,7 +414,7 @@ with st.popover("🤖 AI Help"):
     q_col1, q_col2 = st.columns(2)
     with q_col1:
         if st.button("OC Split Help", use_container_width=True):
-            prompt_txt = "OC split kase hote?"
+            prompt_txt = "How does OC quantity splitting work?"
             st.session_state.mis_chat_history.append({"role": "user", "content": prompt_txt})
             st.session_state.mis_chat_history.append(
                 {"role": "assistant", "content": generate_bot_reply(prompt_txt)}
@@ -415,7 +422,7 @@ with st.popover("🤖 AI Help"):
             st.rerun()
     with q_col2:
         if st.button("Rate Update Help", use_container_width=True):
-            prompt_txt = "Rate update kase karayche?"
+            prompt_txt = "How does Automated Rate Update Engine work?"
             st.session_state.mis_chat_history.append({"role": "user", "content": prompt_txt})
             st.session_state.mis_chat_history.append(
                 {"role": "assistant", "content": generate_bot_reply(prompt_txt)}
