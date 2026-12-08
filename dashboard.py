@@ -1,5 +1,6 @@
 import base64
 import os
+import re
 import streamlit as st
 
 # ============================================================
@@ -13,56 +14,182 @@ st.set_page_config(
 )
 
 # ============================================================
-# AUTO-GENERATED BOT MESSAGE & SMART HELP LOGIC (100% ENGLISH)
+# PREDICTABLE ENGLISH AI ASSISTANT ENGINE
 # ============================================================
 AUTO_WELCOME_MSG = (
     "👋 **Welcome to Winsquare MIS Dashboard!**\n\n"
-    "Ask me anything about our modules:\n"
+    "Ask me anything about our modules (or click a quick button below):\n"
     "• **Requirement Sheet Engine** — Multi-sheet BOQ merge & non-frosted glass SQFT sheet\n"
     "• **Window Details** — Window codes, dimensions & special glass breakdown\n"
     "• **Glass & PI Verification** — Proforma Invoice qty/rate cross-checks\n"
-    "• **OC Preparation** — Quotation parsing & dynamic code splitting (A..Z, AA..AZ)\n"
+    "• **OC Preparation** — Quotation parsing, dynamic code splitting (A..Z, AA..AZ) & drawing alignment\n"
     "• **Automated Rate Update Engine** — PDF/Excel master price sync & audit logs"
 )
 
-if "mis_chat_history_en" not in st.session_state:
-    st.session_state.mis_chat_history_en = [
+if "mis_chat_history_predictable" not in st.session_state:
+    st.session_state.mis_chat_history_predictable = [
         {"role": "assistant", "content": AUTO_WELCOME_MSG}
     ]
 
 
+def _has_any(text: str, patterns: list[str]) -> bool:
+    return any(re.search(p, text) for p in patterns)
+
+
 def generate_bot_reply(user_query: str) -> str:
-    q = user_query.lower().strip()
-    if any(k in q for k in ["requirement", "frosted", "sqft", "merge", "boq"]):
+    q = re.sub(r"[^a-z0-9\s]", " ", user_query.lower())
+    q = re.sub(r"\s+", " ", q).strip()
+
+    if not q:
         return (
-            "**Requirement Sheet Engine:** Upload multi-sheet BOQ Excel files to merge records, "
-            "automatically exclude non-toughened frosted glass, calculate SQFT, and generate the "
-            "official requirement sheet."
+            "Please enter a question about **Requirement Sheet Engine**, **Window Details**, "
+            "**Glass & PI Verification**, **OC Preparation**, or **Automated Rate Update Engine**."
         )
-    if any(k in q for k in ["window", "detail", "glass spec", "special"]):
+
+    asks_how_it_works = _has_any(
+        q,
+        [
+            r"\bhow\b",
+            r"\bwork",
+            r"\bstep",
+            r"\bprocess",
+            r"\buse\b",
+            r"\bexplain\b",
+            r"\bflow\b",
+        ],
+    )
+
+    # 1. OC Preparation — Specific sub-intents first
+    is_oc = _has_any(
+        q, [r"\boc\b", r"\bprepar\w*\b", r"\bquot\w*\b", r"\bmeasur\w*\b"]
+    )
+    is_split = _has_any(
+        q, [r"\bsplit\w*\b", r"\bsuffix\w*\b", r"\baa\b", r"\bab\b", r"\ba z\b", r"\bquantit\w*\b"]
+    )
+    is_drawing = _has_any(q, [r"\bdraw\w*\b", r"\bimag\w*\b", r"\balign\w*\b"])
+
+    if is_split and (is_oc or asks_how_it_works or len(q.split()) <= 4):
         return (
-            "**Window Details:** Parses measurement tables and quotation block layouts to summarize "
-            "window codes, dimensions, thickness, quantities, and special glass SQFT."
+            "**OC Preparation — Quantity Splitting Rule:**\n"
+            "• When `Quantity > 1`, the base code (e.g., `W2` or `W2A` -> `W2`) is split sequentially.\n"
+            "• Suffixes follow Excel-style lettering: `A..Z` for `1..26`, `AA..AZ` for `27..52`, `BA..BZ` for `53..78`, and so on.\n"
+            "• Each split unit gets its own row with formula-driven SQFT (`=ROUND((G/304.8)*(H/304.8), 2)`)."
         )
-    if any(k in q for k in ["pi", "verification", "invoice", "mismatch"]):
+
+    if is_drawing and (is_oc or asks_how_it_works or len(q.split()) <= 4):
         return (
-            "**Glass & PI Verification:** Cross-checks Glass Proforma Invoices against quantities "
-            "and rates to validate pricing and detect mismatches automatically."
+            "**OC Preparation — Drawing Alignment:**\n"
+            "• Extracts embedded group drawings from Excel sheets or PDF pages.\n"
+            "• Places a single scaled drawing below each window group in the `MEASUREMENT` sheet so split rows stay grouped cleanly."
         )
-    if any(k in q for k in ["oc", "quotation", "split", "drawing", "aa", "ab", "pdf"]):
+
+    if is_oc:
+        if asks_how_it_works:
+            return (
+                "**How OC Preparation Engine Works:**\n"
+                "1. **Upload File:** Upload a quotation BOQ in `.xlsx`, `.xlsm`, or `.pdf` format.\n"
+                "2. **Extract Blocks:** Reads window code, type, location, width/height, profile, glass, mesh, lock, remarks, and quantity.\n"
+                "3. **Split Quantities:** Expands `Qty > 1` into `A..Z`, `AA..AZ`, etc.\n"
+                "4. **Align Drawings & Export:** Places each group drawing below its rows and generates the formatted `MEASUREMENT` Excel sheet with SQFT formulas."
+            )
         return (
-            "**OC Preparation Engine:** Extracts quotation data from Excel or PDF, dynamically splits "
-            "quantities (A..Z, 27+ -> AA, AB...), aligns group drawings, and generates the MEASUREMENT sheet."
+            "**OC Preparation Engine Overview:**\n"
+            "• **Inputs:** Quotation `.xlsx`, `.xlsm`, and `.pdf` files.\n"
+            "• **Key Features:** Dynamic quantity splitting (`A..Z`, `AA..AZ`...), group drawing alignment, glass thickness extraction, and `MEASUREMENT` Excel export.\n"
+            "• Ask *\"How does OC work?\"*, *\"How does OC splitting work?\"*, or *\"How are drawings aligned?\"* for details."
         )
-    if any(k in q for k in ["rate", "price", "laminated", "multiplier", "audit"]):
+
+    # 2. Requirement Sheet Engine
+    is_req = _has_any(
+        q, [r"\brequir\w*\b", r"\bboq\b", r"\bmerg\w*\b", r"\bfrost\w*\b", r"\bsqft\b"]
+    )
+    if is_req:
+        if asks_how_it_works:
+            return (
+                "**How Requirement Sheet Engine Works:**\n"
+                "1. **Upload BOQs:** Upload one or more multi-sheet BOQ Excel files (Standard BOQ & Glazings BOQ supported).\n"
+                "2. **Filter & Merge:** Extracts window code, dimensions, qty, and glass spec while excluding non-toughened frosted glass.\n"
+                "3. **Generate Sheet:** Calculates `SQFT` and `TTL SQFT`, builds OC/glass summaries, and exports the official Excel requirement sheet."
+            )
         return (
-            "**Automated Rate Update Engine:** Syncs Profile, Reinforcement, and Hardware rates from "
-            "PDF/Excel price lists into target templates with multiplier support, highlights, and audit logs."
+            "**Requirement Sheet Engine Overview:**\n"
+            "• **Purpose:** Merges multi-sheet BOQ files, excludes frosted glass (unless toughened frosted), and calculates glass SQFT.\n"
+            "• **Output:** Official requirement Excel sheet with `SQFT`, `TTL SQFT`, and totals."
         )
+
+    # 3. Window Details
+    is_win = _has_any(q, [r"\bwind\w*\b", r"\bdetail\w*\b", r"\bspec\w*\b", r"\bthick\w*\b"])
+    if is_win:
+        if asks_how_it_works:
+            return (
+                "**How Window Details Works:**\n"
+                "1. **Select Mode:** Use Auto-Detect, Measurement Table, or Quotation Block Layout.\n"
+                "2. **Parse & Classify:** Reads window codes, dimensions, thickness, quantity, and glass specifications, flagging special glass.\n"
+                "3. **Review Analytics:** Displays KPIs, live preview, file/OC summary, and glass specification breakdown."
+            )
+        return (
+            "**Window Details Overview:**\n"
+            "• **Purpose:** Summarizes window codes/types, dimensions, quantities, glass specifications, and special glass SQFT across measurement and quotation layouts."
+        )
+
+    # 4. Glass & PI Verification
+    is_pi = _has_any(
+        q, [r"\bpi\b", r"\bverif\w*\b", r"\binvoic\w*\b", r"\bmismatch\w*\b", r"\bcross\b"]
+    )
+    if is_pi:
+        if asks_how_it_works:
+            return (
+                "**How Glass & PI Verification Works:**\n"
+                "1. **Load Data:** Bring in BOQ/requirement records and Glass Proforma Invoice (PI) items.\n"
+                "2. **Cross-Check:** Compares quantities, dimensions/areas, and rates across items.\n"
+                "3. **Flag Mismatches:** Highlights discrepancies so billing and glass orders can be verified before approval."
+            )
+        return (
+            "**Glass & PI Verification Overview:**\n"
+            "• **Purpose:** Cross-checks Glass Proforma Invoices against quantities and rates to catch mismatches early."
+        )
+
+    # 5. Automated Rate Update Engine
+    is_rate = _has_any(
+        q,
+        [
+            r"\brate\w*\b",
+            r"\bpric\w*\b",
+            r"\bmultipl\w*\b",
+            r"\baudit\b",
+            r"\bprofil\w*\b",
+            r"\bhardwar\w*\b",
+        ],
+    )
+    if is_rate:
+        if asks_how_it_works:
+            return (
+                "**How Automated Rate Update Engine Works:**\n"
+                "1. **Upload Files:** Upload the target price template (`.xlsx`) and updated rate master (`.pdf` or `.xlsx`).\n"
+                "2. **Match & Apply:** Matches codes/items, applies optional multipliers, and updates rates while preserving existing sheets.\n"
+                "3. **Verify & Export:** Reviews old vs. new rates, unmatched codes, and highlights, then downloads the updated Excel file."
+            )
+        return (
+            "**Automated Rate Update Engine Overview:**\n"
+            "• **Purpose:** Synchronizes Profile, Reinforcement, and Hardware rates from PDF/Excel price lists into target templates.\n"
+            "• **Features:** Optional multiplier, change highlights, unmatched code check, and sheet preservation."
+        )
+
+    # General / Fallback
+    if asks_how_it_works:
+        return (
+            "Which module workflow would you like me to walk through?\n"
+            "• **OC Preparation** (quotations, splitting, drawings)\n"
+            "• **Requirement Sheet Engine** (BOQ merge, frosted filter, SQFT)\n"
+            "• **Window Details** (window specs & special glass)\n"
+            "• **Glass & PI Verification** (invoice cross-check)\n"
+            "• **Automated Rate Update Engine** (master rate sync)"
+        )
+
     return (
-        "I can help you with **Requirement Sheet Engine**, **Window Details**, "
-        "**Glass & PI Verification**, **OC Preparation**, and **Automated Rate Update Engine**. "
-        "Please type your question!"
+        "Please specify the module or topic you mean—for example: **OC preparation**, "
+        "**OC splitting**, **Requirement sheet**, **Window details**, **PI verification**, "
+        "or **Rate update**."
     )
 
 
@@ -401,13 +528,13 @@ with row2_col2:
     )
 
 # ============================================================
-# BOTTOM-RIGHT AI HELP BOT (AUTO MESSAGE + INTERACTIVE CHAT)
+# BOTTOM-RIGHT AI HELP BOT (PREDICTABLE ENGLISH ANSWERS)
 # ============================================================
 with st.popover("🤖 AI Help"):
     st.markdown("### Winsquare AI Assistant")
-    st.caption("Auto-generated guidance & quick module help")
+    st.caption("Predictable module guidance & workflow help")
 
-    for msg in st.session_state.mis_chat_history_en:
+    for msg in st.session_state.mis_chat_history_predictable:
         with st.chat_message(msg["role"]):
             st.markdown(msg["content"])
 
@@ -415,24 +542,30 @@ with st.popover("🤖 AI Help"):
     with q_col1:
         if st.button("OC Split Help", use_container_width=True):
             prompt_txt = "How does OC quantity splitting work?"
-            st.session_state.mis_chat_history_en.append({"role": "user", "content": prompt_txt})
-            st.session_state.mis_chat_history_en.append(
+            st.session_state.mis_chat_history_predictable.append(
+                {"role": "user", "content": prompt_txt}
+            )
+            st.session_state.mis_chat_history_predictable.append(
                 {"role": "assistant", "content": generate_bot_reply(prompt_txt)}
             )
             st.rerun()
     with q_col2:
         if st.button("Rate Update Help", use_container_width=True):
             prompt_txt = "How does Automated Rate Update Engine work?"
-            st.session_state.mis_chat_history_en.append({"role": "user", "content": prompt_txt})
-            st.session_state.mis_chat_history_en.append(
+            st.session_state.mis_chat_history_predictable.append(
+                {"role": "user", "content": prompt_txt}
+            )
+            st.session_state.mis_chat_history_predictable.append(
                 {"role": "assistant", "content": generate_bot_reply(prompt_txt)}
             )
             st.rerun()
 
     user_prompt = st.chat_input("Ask help about any module...")
     if user_prompt:
-        st.session_state.mis_chat_history_en.append({"role": "user", "content": user_prompt})
-        st.session_state.mis_chat_history_en.append(
+        st.session_state.mis_chat_history_predictable.append(
+            {"role": "user", "content": user_prompt}
+        )
+        st.session_state.mis_chat_history_predictable.append(
             {"role": "assistant", "content": generate_bot_reply(user_prompt)}
         )
         st.rerun()
