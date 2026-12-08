@@ -13,6 +13,62 @@ st.set_page_config(
 )
 
 # ============================================================
+# AUTO-GENERATED BOT MESSAGE & SMART HELP LOGIC
+# ============================================================
+AUTO_WELCOME_MSG = (
+    "👋 **Namaskar! Welcome to Winsquare MIS Dashboard.**\n\n"
+    "Kontya module madhe help pahije te sanga:\n"
+    "• **Requirement Sheet** — BOQ merge & non-frosted glass SQFT sheet\n"
+    "• **Window Details** — Window codes, specs & glass breakdown\n"
+    "• **Glass & PI Verification** — Glass PI qty/rate cross-check\n"
+    "• **OC Preparation** — Quotation split (`A..Z`, `AA..AZ`) & drawing alignment\n"
+    "• **Rate Update Engine** — PDF/Excel master rate sync & audit log"
+)
+
+if "mis_chat_history" not in st.session_state:
+    st.session_state.mis_chat_history = [
+        {"role": "assistant", "content": AUTO_WELCOME_MSG}
+    ]
+
+
+def generate_bot_reply(user_query: str) -> str:
+    q = user_query.lower().strip()
+    if any(k in q for k in ["requirement", "frosted", "sqft", "merge"]):
+        return (
+            "**Requirement Sheet Engine:** Multi-sheet BOQ Excel files upload kara, "
+            "frosted glass automatically exclude houn non-frosted glass chi SQFT "
+            "measurement sheet tayar hote."
+        )
+    if any(k in q for k in ["window", "detail", "glass spec", "special"]):
+        return (
+            "**Window Details:** Measurement table kinva quotation block format madhun "
+            "window specs, thickness, quantity aani special glass SQFT summary milte."
+        )
+    if any(k in q for k in ["pi", "verification", "invoice", "mismatch"]):
+        return (
+            "**Glass & PI Verification:** Glass Proforma Invoice sobat quantities "
+            "aani rates validate karun mismatches highlight kele jatat."
+        )
+    if any(k in q for k in ["oc", "quotation", "split", "drawing", "aa", "ab"]):
+        return (
+            "**OC Preparation:** Quotation (.xlsx/.pdf) madhun quantity pramane dynamic "
+            "code splitting (`A..Z`, `27+ -> AA, AB...`) houn drawing alignment sobat "
+            "`MEASUREMENT` sheet banavli jate."
+        )
+    if any(k in q for k in ["rate", "price", "laminated", "pdf", "multiplier"]):
+        return (
+            "**Automated Rate Update Engine:** Target price template (.xlsx) aani "
+            "master price list (.pdf/.xlsx) sync karte. Multiplier apply karun changed "
+            "cells highlight aani audit log generate karte."
+        )
+    return (
+        "Mi ya modules badal madat karu shakto: **Requirement Sheet**, **Window Details**, "
+        "**Glass & PI Verification**, **OC Preparation**, kiwa **Rate Update Engine**. "
+        "Tumcha exact prashna type kara!"
+    )
+
+
+# ============================================================
 # HELPER: LOAD LOGO AS BASE64 FOR HTML EMBEDDING
 # ============================================================
 logo_html = ""
@@ -25,7 +81,7 @@ if os.path.exists(logo_path):
 
 
 # ============================================================
-# ENTERPRISE UI STYLING & ICONS
+# ENTERPRISE UI STYLING & FLOATING BOT POSITIONING
 # ============================================================
 st.markdown(
     """
@@ -47,7 +103,7 @@ st.markdown(
 
     .main .block-container {
         padding-top: 3rem !important;
-        padding-bottom: 4rem !important;
+        padding-bottom: 5rem !important;
         max-width: 1280px !important;
     }
 
@@ -124,30 +180,11 @@ st.markdown(
         margin-bottom: 16px;
     }
 
-    .icon-engine {
-        background-color: #eff6ff;
-        color: #2563eb;
-    }
-
-    .icon-window {
-        background-color: #f0fdf4;
-        color: #16a34a;
-    }
-
-    .icon-glass {
-        background-color: #faf5ff;
-        color: #9333ea;
-    }
-
-    .icon-oc {
-        background-color: #fff7ed;
-        color: #ea580c;
-    }
-
-    .icon-rate {
-        background-color: #ecfdf5;
-        color: #0d9488;
-    }
+    .icon-engine { background-color: #eff6ff; color: #2563eb; }
+    .icon-window { background-color: #f0fdf4; color: #16a34a; }
+    .icon-glass  { background-color: #faf5ff; color: #9333ea; }
+    .icon-oc     { background-color: #fff7ed; color: #ea580c; }
+    .icon-rate   { background-color: #ecfdf5; color: #0d9488; }
 
     .module-title {
         font-size: 18px;
@@ -163,7 +200,6 @@ st.markdown(
         margin-bottom: 20px;
     }
 
-    /* Professional Link */
     .web-link {
         display: inline-flex;
         align-items: center;
@@ -178,6 +214,30 @@ st.markdown(
     .web-link:hover {
         color: #1d4ed8;
         gap: 12px;
+    }
+
+    /* Floating Bottom-Right AI Help Popover */
+    div[data-testid="stPopover"] {
+        position: fixed !important;
+        bottom: 22px !important;
+        right: 24px !important;
+        z-index: 999999 !important;
+    }
+
+    div[data-testid="stPopover"] > button {
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 999px !important;
+        padding: 10px 18px !important;
+        font-weight: 700 !important;
+        box-shadow: 0 10px 25px rgba(37, 99, 235, 0.35) !important;
+    }
+
+    div[data-testid="stPopover"] > button p,
+    div[data-testid="stPopover"] > button span {
+        color: #ffffff !important;
+        font-size: 13.5px !important;
     }
     </style>
     """,
@@ -221,9 +281,7 @@ with row1_col1:
         f"""
         <div class="module-card">
             <div>
-                <div class="icon-box icon-engine">
-                    <i class="fa-solid fa-file-invoice-dollar"></i>
-                </div>
+                <div class="icon-box icon-engine"><i class="fa-solid fa-file-invoice-dollar"></i></div>
                 <div class="module-title">Requirement Sheet Engine</div>
                 <div class="module-desc">
                     Multi-sheet BOQ Excel processing, automatic non-frosted glass extraction, SQFT auto-calculation, and official requirement sheet generation.
@@ -245,9 +303,7 @@ with row1_col2:
         f"""
         <div class="module-card">
             <div>
-                <div class="icon-box icon-window">
-                    <i class="fa-solid fa-border-all"></i>
-                </div>
+                <div class="icon-box icon-window"><i class="fa-solid fa-border-all"></i></div>
                 <div class="module-title">Window Details</div>
                 <div class="module-desc">
                     Comprehensive window codes directory, profile specifications, hardware details, and component level breakdowns.
@@ -269,9 +325,7 @@ with row1_col3:
         f"""
         <div class="module-card">
             <div>
-                <div class="icon-box icon-glass">
-                    <i class="fa-solid fa-chart-pie"></i>
-                </div>
+                <div class="icon-box icon-glass"><i class="fa-solid fa-chart-pie"></i></div>
                 <div class="module-title">Glass & PI Verification</div>
                 <div class="module-desc">
                     Glass Proforma Invoice verification, quantity cross-checks, rate validation system, and automated mismatch detection.
@@ -300,9 +354,7 @@ with row2_col1:
         f"""
         <div class="module-card">
             <div>
-                <div class="icon-box icon-oc">
-                    <i class="fa-solid fa-file-signature"></i>
-                </div>
+                <div class="icon-box icon-oc"><i class="fa-solid fa-file-signature"></i></div>
                 <div class="module-title">OC Preparation</div>
                 <div class="module-desc">
                     PREPARING OC BY USING QUOTATION FILE, IT IS AUTOMATION PERFORMER
@@ -324,9 +376,7 @@ with row2_col2:
         f"""
         <div class="module-card">
             <div>
-                <div class="icon-box icon-rate">
-                    <i class="fa-solid fa-tags"></i>
-                </div>
+                <div class="icon-box icon-rate"><i class="fa-solid fa-tags"></i></div>
                 <div class="module-title">Automated Rate Update Engine</div>
                 <div class="module-desc">
                     Synchronize Profile, Reinforcement & Hardware rates from PDF/Excel price lists with audit logs and sheet preservation.
@@ -342,3 +392,40 @@ with row2_col2:
         """,
         unsafe_allow_html=True,
     )
+
+# ============================================================
+# BOTTOM-RIGHT AI HELP BOT (AUTO MESSAGE + INTERACTIVE CHAT)
+# ============================================================
+with st.popover("🤖 AI Help"):
+    st.markdown("### Winsquare AI Assistant")
+    st.caption("Auto-generated guidance & quick module help")
+
+    for msg in st.session_state.mis_chat_history:
+        with st.chat_message(msg["role"]):
+            st.markdown(msg["content"])
+
+    q_col1, q_col2 = st.columns(2)
+    with q_col1:
+        if st.button("OC Split Help", use_container_width=True):
+            prompt_txt = "OC split kase hote?"
+            st.session_state.mis_chat_history.append({"role": "user", "content": prompt_txt})
+            st.session_state.mis_chat_history.append(
+                {"role": "assistant", "content": generate_bot_reply(prompt_txt)}
+            )
+            st.rerun()
+    with q_col2:
+        if st.button("Rate Update Help", use_container_width=True):
+            prompt_txt = "Rate update kase karayche?"
+            st.session_state.mis_chat_history.append({"role": "user", "content": prompt_txt})
+            st.session_state.mis_chat_history.append(
+                {"role": "assistant", "content": generate_bot_reply(prompt_txt)}
+            )
+            st.rerun()
+
+    user_prompt = st.chat_input("Ask help about any module...")
+    if user_prompt:
+        st.session_state.mis_chat_history.append({"role": "user", "content": user_prompt})
+        st.session_state.mis_chat_history.append(
+            {"role": "assistant", "content": generate_bot_reply(user_prompt)}
+        )
+        st.rerun()
