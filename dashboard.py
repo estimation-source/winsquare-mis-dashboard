@@ -607,7 +607,7 @@ st.markdown(
     <div class="hero-banner">
         <div>
             <div class="hero-title">
-                <i class="fa-solid fa-chart-line"></i> Winsquare MIS Dashboard
+                <i class="fa-solid fa-chart-line"></i> Winsquare Production Dashboard
             </div>
             <div class="hero-subtitle">Central Gateway for Processing, BOQ Extraction & Project Management Modules</div>
         </div>
