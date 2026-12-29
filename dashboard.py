@@ -17,7 +17,7 @@ st.set_page_config(
 # PREDICTABLE ENGLISH AI ASSISTANT ENGINE (ANY QUESTION ROUTER)
 # ============================================================
 AUTO_WELCOME_MSG = (
-    "👋 **Welcome to Winsquare MIS Dashboard!**\n\n"
+    "👋 **Welcome to Winsquare Production Dashboard!**\n\n"
     "Ask me anything about our modules or workflows (or click a quick button below):\n"
     "• **Requirement Sheet Engine** — Multi-sheet BOQ merge & non-frosted glass SQFT sheet\n"
     "• **Window Details** — Window codes, dimensions & special glass breakdown\n"
